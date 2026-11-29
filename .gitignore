@@ -5,6 +5,9 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.production.example
+coverage/
+build/
 playwright-report/
 test-results/
 .DS_Store

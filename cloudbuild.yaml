@@ -1,0 +1,50 @@
+substitutions:
+  _PROJECT_ID: ecommerce-gcp-practice
+  _AR_REGION: asia-south1
+  _AR_REPO: ecommerce-images
+  _IMAGE_NAME: frontend
+  _IMAGE_TAG: ${SHORT_SHA:-v1}
+  _VITE_API_BASE_URL: /api/v1
+  _VITE_MEDIA_BASE_URL: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1200s
+
+steps:
+  - name: node:22-alpine
+    id: install-dependencies
+    entrypoint: npm
+    args: ["ci", "--no-audit", "--no-fund"]
+
+  - name: node:22-alpine
+    id: run-tests
+    entrypoint: npm
+    args: ["test"]
+
+  - name: node:22-alpine
+    id: typecheck-and-build
+    entrypoint: npm
+    args: ["run", "build"]
+    env:
+      - "VITE_API_BASE_URL=${_VITE_API_BASE_URL}"
+      - "VITE_MEDIA_BASE_URL=${_VITE_MEDIA_BASE_URL}"
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-docker-image
+    args:
+      - "build"
+      - "--build-arg"
+      - "VITE_API_BASE_URL=${_VITE_API_BASE_URL}"
+      - "--build-arg"
+      - "VITE_MEDIA_BASE_URL=${_VITE_MEDIA_BASE_URL}"
+      - "-t"
+      - "${_AR_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:${_IMAGE_TAG}"
+      - "-t"
+      - "${_AR_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:latest"
+      - "."
+
+images:
+  - "${_AR_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:${_IMAGE_TAG}"
+  - "${_AR_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:latest"
