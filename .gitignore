@@ -10,6 +10,9 @@ coverage/
 build/
 playwright-report/
 test-results/
+# Docs / Markdown
+*.md
+
 .DS_Store
 Thumbs.db
 .vscode/
